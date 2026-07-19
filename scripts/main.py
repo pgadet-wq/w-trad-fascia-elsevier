@@ -1,7 +1,5 @@
 ﻿import asyncio
 import os
-import ssl
-ssl._create_default_https_context = ssl._create_unverified_context
 from typing import Optional
 from agents.document_parser import parse_docx
 from agents.rule_based_detector import run_deterministic_detection, load_glossary
@@ -10,9 +8,6 @@ from agents.correction_manager import CorrectionManager
 from agents.exporter import Exporter
 from agents.project_memory import ProjectMemory
 from config import config
-
-# Désactiver la vérification SSL pour éviter les erreurs sous Windows
-ssl._create_default_https_context = ssl._create_unverified_context
 
 class RelectureOrchestrator:
     def __init__(self, api_key: Optional[str] = None):

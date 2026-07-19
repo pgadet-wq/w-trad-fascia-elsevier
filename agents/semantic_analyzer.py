@@ -143,9 +143,24 @@ class SemanticAnalyzer:
             response.raise_for_status()
             response_text = response.json()["choices"][0]["message"]["content"]
             return self.parse_jsonl(response_text)
+        except requests.exceptions.HTTPError as e:
+            # Rend l'erreur explicite au lieu de la masquer (ex: 401 clé invalide,
+            # 422 modèle inconnu, 429 quota dépassé).
+            status = e.response.status_code if e.response is not None else "?"
+            body = e.response.text[:500] if e.response is not None else ""
+            hints = {
+                401: "Clé API Mistral invalide/expirée (vérifiez MISTRAL_API_KEY, sans préfixe 'xMistral-').",
+                403: "Accès refusé (compte sans facturation active ou clé sans droits).",
+                422: f"Requête invalide — vérifiez le nom du modèle (MODEL='{config.MODEL}', attendu p.ex. 'mistral-large-latest').",
+                429: "Quota / rate limit dépassé, réessayez plus tard.",
+            }
+            hint = hints.get(status, "")
+            raise RuntimeError(
+                f"Erreur API Mistral (HTTP {status}). {hint}\nRéponse: {body}"
+            ) from e
         except requests.exceptions.RequestException as e:
-            print(f"❌ Erreur API Mistral : {str(e)}")
-            return []
+            # Erreur réseau (timeout, DNS, proxy/pare-feu bloquant api.mistral.ai...).
+            raise RuntimeError(f"Erreur réseau vers l'API Mistral : {e}") from e
 
     async def run_semantic_analysis(
         self,

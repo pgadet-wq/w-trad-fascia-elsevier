@@ -2,14 +2,18 @@
 import requests
 import json
 
-api_key = "xMistral-qvQqmkgYXuoWYj5Vqtm5O5qBnkv6cEKj"  # Ta clé
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+api_key = os.getenv("MISTRAL_API_KEY", "")  # Clé lue depuis .env (sans préfixe "xMistral-")
 url = "https://api.mistral.ai/v1/chat/completions"
 headers = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {api_key}"
 }
 data = {
-    "model": "mistral-large",
+    "model": "mistral-large-latest",
     "messages": [{"role": "user", "content": "Bonjour"}],
     "max_tokens": 10
 }

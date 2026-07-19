@@ -1,6 +1,7 @@
 ﻿import asyncio
 import os
 import ssl
+ssl._create_default_https_context = ssl._create_unverified_context
 from typing import Optional
 from agents.document_parser import parse_docx
 from agents.rule_based_detector import run_deterministic_detection, load_glossary

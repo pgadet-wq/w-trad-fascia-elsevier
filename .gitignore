@@ -1,10 +1,30 @@
-﻿__pycache__/
+﻿# Environnement virtuel Python
 venv/
-*.docx
-*.env
-.vscode/
-*.pyc
 __pycache__/
+*.py[cod]
+*$py.class
+
+# Fichiers de configuration locale
+.env
+.env.*
+!.env.example
+
+# Données locales et exports
+data/
+exports/
+memory/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
 .DS_Store
-.ipynb_checkpoints/
-*.ipynb
+Thumbs.db
+
+# Logs et temporaires
+*.log
+*.tmp
+*.temp

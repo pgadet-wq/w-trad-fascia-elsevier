@@ -45,8 +45,13 @@ class RelectureOrchestrator:
             )
             items.extend(semantic_items)
             print(f"   - {len(semantic_items)} problèmes détectés par l'IA")
+        elif use_ia and not self.api_key:
+            print("❌ IA demandée mais AUCUNE clé API trouvée "
+                  "(config.MISTRAL_API_KEY est vide). Vérifiez que le fichier .env "
+                  "existe à la racine, n'est pas nommé '.env.txt', et contient "
+                  "MISTRAL_API_KEY=...")
         else:
-            print("⚠️ Analyse sémantique désactivée (pas de clé API ou use_ia=False)")
+            print("⚠️ Analyse sémantique désactivée (use_ia=False).")
 
         print("💾 Application de la mémoire projet...")
         memory_items = self.memory.apply_memory(fr_paragraphs)
@@ -70,7 +75,16 @@ class RelectureOrchestrator:
         seen = set()
         unique_items = []
         for item in items:
-            key = (item.get('anchor', '').lower(), item['cat'])
+            anchor = item.get('anchor', '').strip().lower()
+            if anchor:
+                # Deux corrections partageant la même ancre + catégorie sont des
+                # doublons : on ne garde que la première.
+                key = ('anchor', anchor, item.get('cat'))
+            else:
+                # Sans ancre (items déterministes d'alignement, anglicismes,
+                # cohérence...), on NE PEUT PAS les considérer comme doublons :
+                # on les distingue par leur id/note pour ne pas les fusionner à tort.
+                key = ('noanchor', item.get('id'), item.get('note', ''), item.get('cat'))
             if key not in seen:
                 seen.add(key)
                 unique_items.append(item)

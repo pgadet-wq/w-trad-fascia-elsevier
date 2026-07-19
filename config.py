@@ -1,7 +1,13 @@
 ﻿import os
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+# Chargement robuste du .env :
+# - chemin explicite (à côté de ce fichier) => indépendant du répertoire courant
+#   d'où est lancé streamlit/python ;
+# - encoding utf-8-sig => tolère un éventuel BOM en tête de fichier (sinon la
+#   première variable devient "﻿MISTRAL_API_KEY" et n'est jamais lue).
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env", encoding="utf-8-sig")
 
 class Config:
     MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY", "")

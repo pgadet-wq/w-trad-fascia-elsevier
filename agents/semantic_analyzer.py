@@ -9,6 +9,9 @@ class SemanticAnalyzer:
     def __init__(self, api_key: str = None):
         self.api_key = api_key or config.MISTRAL_API_KEY
         self.base_url = "https://api.mistral.ai/v1"
+        # Compteur d'ID PERSISTANT entre les batches et les passes, sinon chaque
+        # batch repart à IA-001 et provoque des IDs dupliqués (crash Streamlit).
+        self._id_counter = 1
 
     def build_prompt(
         self,
@@ -88,7 +91,6 @@ class SemanticAnalyzer:
 
     def parse_jsonl(self, text: str) -> List[Dict]:
         items = []
-        item_counter = 1  # Compteur pour les IDs uniques
         for line in text.split('\n'):
             line = line.strip().replace('```json', '').replace('```', '').strip()
             if not line:
@@ -96,10 +98,11 @@ class SemanticAnalyzer:
             try:
                 item = json.loads(line)
                 if all(k in item for k in ['cat', 'sev', 'en', 'note']):
-                    # Ajoute un ID si absent
-                    if 'id' not in item:
-                        item['id'] = f"IA-{item_counter:03d}"
-                        item_counter += 1
+                    # ID globalement unique (compteur d'instance persistant).
+                    # On écrase un éventuel 'id' fourni par le modèle pour
+                    # garantir l'unicité côté application.
+                    item['id'] = f"IA-{self._id_counter:03d}"
+                    self._id_counter += 1
                     item.setdefault('anchor', '')
                     item.setdefault('fr', '')
                     item.setdefault('src', 'ia')
@@ -170,6 +173,7 @@ class SemanticAnalyzer:
         num_passes: int = 2
     ) -> List[Dict]:
         """Exécute l'analyse sémantique en 1 ou 2 passes"""
+        self._id_counter = 1  # repart à 1 à chaque analyse complète
         en_texts = [p['text'] for p in en_paragraphs]
         fr_texts = [p['text'] for p in fr_paragraphs]
         all_items = []

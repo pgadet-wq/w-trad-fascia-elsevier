@@ -132,7 +132,10 @@ if 'result' in st.session_state:
 
     # Affichage des items
     st.subheader(f"📋 Liste des items ({len(filtered_items)})")
-    for item in filtered_items:
+    for idx, item in enumerate(filtered_items):
+        # L'index garantit une clé de widget unique même si deux items
+        # partagent le même id (sécurité anti-collision).
+        widget_key = f"{item.get('id', 'unknown')}_{idx}"
         with st.expander(f"{item.get('id', 'N/A')} | {item.get('cat', 'N/A')} | {item.get('sev', 'N/A')} | {item.get('status', 'N/A')}"):
             st.markdown(f"**EN:** {item.get('en', 'N/A')}")
             st.markdown(f"**FR actuel:** `{item.get('anchor', 'N/A')}`" if item.get('anchor') else "*Aucune ancre*")
@@ -141,9 +144,9 @@ if 'result' in st.session_state:
                 new_fr = st.text_input(
                     "Correction FR",
                     value=item.get('fr', ''),
-                    key=f"fr_{item.get('id', 'unknown')}"
+                    key=f"fr_{widget_key}"
                 )
-                if st.button("✅ Valider", key=f"validate_{item.get('id', 'unknown')}"):
+                if st.button("✅ Valider", key=f"validate_{widget_key}"):
                     result = st.session_state.orchestrator.validate_item(
                         result, item.get('id'), "validated", new_anchor=item.get('anchor'), new_fr=new_fr
                     )

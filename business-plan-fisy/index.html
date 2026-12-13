@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévisionnel financier FISY</title>
+<meta name="claude:search" content="Outil de prévisionnel financier sur cinq ans qui reprend le format du modèle Excel FISY Essentiel. On saisit activités, commandes, personnel, charges externes, investissements et financements ; l'outil calcule le compte de résultat, le plan de financement, les bilans, le point mort et le plan de trésorerie mensuel. Interface à onglets sur fond rose pâle avec graphiques, export Excel et sauvegarde, proche d'un tableur de business plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff3ee,#261c18);--field:light-dark(#fffdfb,#30241f);
+--ink:light-dark(#1a1817,#f5ebe6);--mute:light-dark(#6a5b55,#b9a8a0);--line:light-dark(#edc0b2,#45342d);
+--teal:light-dark(#0d7680,#58bcc5);--claret:light-dark(#990f3d,#ff86a6);--hd:light-dark(#0d7680,#0c4d54);--tealfill:light-dark(#b4dcdc,#163f43);--soft:light-dark(#f7cfc3,#3a2a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--teal)}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--hd);color:#fff;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-block:12px}
+.top h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.05}
+.top h1 small{display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:4px}
+.top .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top button{border-color:#fff;color:#fff}
+.top button:disabled{opacity:.45;cursor:default}
+.top .status{font-size:13px;opacity:.9;width:100%;text-align:right;margin:0}
+@media(max-width:700px){.top .status{text-align:left}}
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px 28px;padding-block:8px;border-bottom:1px solid var(--line)}
+nav.tabs .grp{display:flex;gap:4px;align-items:center;overflow-x:auto;max-width:100%}
+nav.tabs a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav.tabs a:hover{background:var(--soft)}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.tabs span{flex:none;font-size:13px;color:var(--mute);font-weight:700;margin-right:4px}
+.pulse{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:4px 24px;padding-block:14px}
+.pulse div{display:flex;flex-direction:column}
+.pulse b{font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.1}
+.pulse span{font-size:13px;color:var(--mute)}
+.exnote{margin:0;padding-block:8px;background:var(--soft);font-size:14px}
+.exnote button{min-height:36px;padding:4px 10px;margin-left:6px;font-size:14px}
+main{padding-block:20px 56px;max-width:1400px;margin:0 auto}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-weight:800;margin:6px 0 10px}
+h3{font-size:19px;margin:28px 0 8px;font-weight:700}
+p.lead{max-width:70ch;margin:0 0 14px;color:var(--mute)}
+.hint{font-size:14px;color:var(--mute);max-width:75ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+thead th{font-size:13px;color:var(--mute);font-weight:700;vertical-align:bottom;white-space:normal}
+th.lab,td.lab{text-align:left;white-space:normal;min-width:11em;font-weight:600}
+.st{width:100%;min-width:640px;background:var(--paper)}
+.st th.lab{font-weight:400}
+.st tr.tot>*{font-weight:700;border-top:2px solid var(--ink)}
+.st tr.big>*{font-size:18px}
+.st tr.pct>*{color:var(--mute);font-size:14px}
+.st tr.sec th{text-align:left;padding-top:16px;color:var(--teal);font-weight:800;border-bottom:2px solid var(--teal)}
+.neg{color:var(--claret)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:44px}
+input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--teal)}
+input.num{width:7.5em;text-align:right}
+input.cell{width:5.6em;text-align:right;padding:8px 6px}
+input.txt{width:100%;min-width:10em}
+:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.mini{padding:6px 10px;font-size:14px}
+button.del{border-color:transparent;color:var(--claret);padding:6px 10px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.edit{background:var(--paper)}
+.edit td,.edit th{padding:4px 6px}
+.edit td.lab input.txt{min-width:12em}
+.edit input.num{width:6.5em}
+.edit select{min-width:11em}
+.edit tr.foot>*{font-weight:700;border-top:2px solid var(--ink)}
+.grid{background:var(--paper)}
+.grid td,.grid th{padding:4px 3px}
+.grid thead th{white-space:nowrap}
+.grid th.lab,.grid td.lab{position:sticky;left:0;z-index:1;background:var(--paper);min-width:13em;max-width:19em;box-shadow:1px 0 0 var(--line);padding-left:8px}
+.lc{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.lc>span{display:flex;align-items:center;gap:4px;flex:1}
+.lc input.txt{min-width:7em}
+.grid td.tot{font-weight:700}
+.grid tr.calc>*{color:var(--mute);font-size:14px}
+.years{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.years button{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;padding:6px 12px}
+.years button small{font-weight:400;font-size:13px;opacity:.8}
+.years button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px 20px;margin:8px 0 4px;max-width:1100px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+.fields label input,.fields label select{color:var(--ink)}
+.unit{display:flex;align-items:center;gap:6px}
+.unit input{flex:1;text-align:right}
+.unit span{font-size:14px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px 28px;margin:14px 0 18px}
+.kpis div{border-top:3px solid var(--ink);padding-top:8px}
+.kpis b{display:block;font-size:clamp(28px,3.6vw,44px);font-weight:800;line-height:1.05}
+.kpis span{display:block;font-size:14px;color:var(--mute)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px 32px}
+.chart{width:100%;height:290px;display:block}
+.chart text{fill:var(--ink);font-size:13px;font-family:inherit}
+.chart .ax{stroke:var(--line)}
+.chart .zero{stroke:var(--ink)}
+.tbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:6px}
+.tbar h3{margin:18px 0 8px}
+footer{font-size:14px;color:var(--mute);padding-block:24px;border-top:1px solid var(--line)}
+dialog{border:0;border-radius:12px;background:var(--paper);color:var(--ink);width:min(680px,94vw);padding:20px 22px;max-height:92vh}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog h2{font-size:28px;margin-top:0}
+dialog fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:8px 12px}
+dialog fieldset .fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,110px),1fr))}
+dialog textarea{width:100%;min-height:90px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:14px}.st{min-width:600px}}
+</style>
+</head>
+<body>
+<header class="top g">
+  <h1>Prévisionnel financier <small id="plan-nom">Format FISY Essentiel, cinq ans</small></h1>
+  <div class="acts">
+    <button type="button" data-act="undo" id="b-undo" title="Annuler (Ctrl+Z)">Annuler</button>
+    <button type="button" data-act="redo" id="b-redo" title="Rétablir (Ctrl+Y)">Rétablir</button>
+    <button type="button" data-act="file" id="b-file">Prévisionnels et export</button>
+  </div>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</header>
+<nav class="tabs g" id="tabs" aria-label="Onglets du prévisionnel"></nav>
+<section class="pulse g" id="pulse" aria-label="Indicateurs clés"></section>
+<p class="exnote g" id="exnote" hidden></p>
+<main class="g" id="view"><p>Chargement du prévisionnel…</p></main>
+<footer class="g">
+  Calculs repris du modèle Excel <a href="https://github.com/Emanuel-Allely/Fisy">FISY Essentiel</a> (Rémi Berthier, licence CC0) : mêmes onglets de saisie, mêmes états financiers.
+  Montants en euros hors taxes. Les taux fiscaux et sociaux par défaut sont indicatifs ; faites valider votre prévisionnel par un professionnel.
+</footer>
+
+<dialog id="dlg-file">
+  <form method="dialog">
+    <h2>Prévisionnels</h2>
+    <div class="fields">
+      <label>Prévisionnel ouvert<select id="plan-select" aria-label="Prévisionnel ouvert"></select></label>
+    </div>
+    <div class="btns">
+      <button type="button" data-act="new">Nouveau prévisionnel vierge</button>
+      <button type="button" data-act="example">Charger l'exemple</button>
+      <button type="button" data-act="dup">Dupliquer</button>
+      <button type="button" data-act="delete-plan" id="b-delete">Supprimer</button>
+    </div>
+    <h3>Exporter</h3>
+    <p class="hint">Le classeur Excel contient la synthèse, le compte de résultat, le plan de financement, les bilans et le plan de trésorerie mensuel. La sauvegarde JSON se réimporte ici.</p>
+    <div class="btns">
+      <button type="button" class="pri" data-act="export-xlsx" id="b-xlsx">Classeur Excel (.xlsx)</button>
+      <button type="button" data-act="export-json" id="b-json">Sauvegarde (.json)</button>
+      <button type="button" data-act="copy-json">Copier la sauvegarde</button>
+    </div>
+    <h3>Importer une sauvegarde</h3>
+    <div class="fields">
+      <label>Fichier .json<input type="file" id="import-file" accept=".json,application/json"></label>
+    </div>
+    <label class="hint" for="import-text">Ou collez le contenu d'une sauvegarde :</label>
+    <textarea id="import-text" spellcheck="false"></textarea>
+    <div class="btns">
+      <button type="button" data-act="import">Importer</button>
+      <button value="close" class="pri">Fermer</button>
+    </div>
+    <p class="hint" id="store-info"></p>
+  </form>
+</dialog>
+
+<dialog id="dlg-fill">
+  <form method="dialog">
+    <h2 id="fill-title">Remplir la ligne</h2>
+    <div class="fields">
+      <label>Valeur du premier mois<input id="fill-v" inputmode="decimal" autocomplete="off"></label>
+      <label>Du mois<select id="fill-from"></select></label>
+      <label>Au mois<select id="fill-to"></select></label>
+    </div>
+    <fieldset>
+      <legend>Croissance d'un mois sur l'autre, en %</legend>
+      <div class="fields" id="fill-g"></div>
+    </fieldset>
+    <label class="hint"><input type="checkbox" id="fill-round"> Arrondir à l'unité</label>
+    <p class="hint">Comme dans le guide FISY : 200 commandes le premier mois, puis +20 % par mois en année 1, +10 % en année 2, +3 % en année 3…</p>
+    <div class="btns">
+      <button type="button" class="pri" data-act="fill-apply">Appliquer</button>
+      <button type="button" data-act="fill-zero">Mettre la ligne à zéro</button>
+      <button value="cancel">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="engine.js"></script>
+<script src="exemple.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
